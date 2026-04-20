@@ -1,5 +1,7 @@
 <?php
 
-if (!empty($_GET['info'])) {
+$condition = $_GET['info'] ?? false;
+
+if ($condition) {
     phpinfo();
 }
