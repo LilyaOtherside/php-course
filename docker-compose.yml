@@ -1,0 +1,12 @@
+services:
+  backend:
+    build: './docker'
+    container_name: 'backend-php'
+    restart: "always"
+    ports:
+      - "80:80" # local machine port : docker (apache) machine port
+    volumes:
+      - .:/var/www/html # . (current local directory) : ubuntu path for apache
+      - ./docker/xdebug.ini:/usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
+    extra_hosts:
+      - host.docker.internal:host-gateway
