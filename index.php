@@ -1,25 +1,8 @@
 <?php
 
-/*
- * asfknaskjfbaskjfb askfnasflaksjfasf kj
- * asfhkjsafhkjsafhsa
- * ashfkjhasfkjhsaf
- *
- */
+test();
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    var_dump($_SERVER); // asfsaf asf as fas f
-    # asfasf 124124 asf 124
-}
-
-
-/**
- * @param string|null $name
- * @return string
- */
-function helloWorld(?string $name): string
+function test(): void
 {
-    return "Hello " . $name ?? 'Test';
+    echo 'test';
 }
-
-echo helloWorld('123');
