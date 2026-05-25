@@ -10,12 +10,12 @@ interface Movable
     public function move(string $direction): void;
 }
 
-interface Animal extends Soundable, Movable
+interface Animalll extends Soundable, Movable
 {
 
 }
 
-class Dog implements Animal
+class Dog implements Animalll
 {
     public function makeSound(): void
     {
@@ -29,7 +29,7 @@ class Dog implements Animal
     }
 }
 
-class Cat implements Animal
+class Cat implements Animalll
 {
     public function makeSound(): void
     {
@@ -43,11 +43,11 @@ class Cat implements Animal
     }
 }
 
-function giveMeAnimal(Animal $animal): void
+function giveMeAnimalll(Animalll $Animalll): void
 {
-    $animal->move('up');
-    $animal->move('down');
+    $Animalll->move('up');
+    $Animalll->move('down');
 }
 
-giveMeAnimal(new Dog);
-giveMeAnimal(new Cat);
+giveMeAnimalll(new Dog);
+giveMeAnimalll(new Cat);

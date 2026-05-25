@@ -1,6 +1,6 @@
 <?php
 
-abstract class Animal
+abstract class Animall
 {
     abstract protected function makeSound(): void;
 
@@ -11,7 +11,7 @@ abstract class Animal
     }
 }
 
-class Dog extends Animal
+class Dog extends Animall
 {
     protected function makeSound(): void
     {
@@ -19,7 +19,7 @@ class Dog extends Animal
     }
 }
 
-class Cat extends Animal
+class Cat extends Animall
 {
     protected function makeSound(): void
     {
@@ -27,11 +27,11 @@ class Cat extends Animal
     }
 }
 
-function giveMeAnimal(Animal $animal): void
+function giveMeAnimall(Animall $Animall): void
 {
-    $animal->move('up');
-    $animal->move('down');
+    $Animall->move('up');
+    $Animall->move('down');
 }
 
-giveMeAnimal(new Dog);
-giveMeAnimal(new Cat);
+giveMeAnimall(new Dog);
+giveMeAnimall(new Cat);
