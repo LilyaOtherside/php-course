@@ -22,12 +22,10 @@ services:
       - my_php_app
   my_database:
     image: 'mysql:8.0'
-#    image: 'pgsql:version'
     container_name: 'backend-mysql'
     restart: 'always'
     ports:
       - '3306:3306'
-#      - '5432:5432'
     volumes:
       - 'nt-php-04-26:/var/lib/mysql'
     environment:
