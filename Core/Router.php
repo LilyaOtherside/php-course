@@ -3,6 +3,7 @@
 namespace Core;
 
 use Core\Enums\Group;
+use Core\Middlewares\Middleware;
 use Core\Traits\Router\RouteBuilder;
 use Core\Traits\Singleton;
 use Exception;
@@ -34,23 +35,46 @@ class Router
         $router = static::getInstance();
         $uri = $router->removeQueryVariables($uri) |> (fn(string $uri) => trim($uri, '/'));
 
-        if ($router->match($uri)) {
-            call_user_func(
-                [
-                    new $router->params['controller'],
-                    $router->params['action'] ?? '__invoke'
-                ],
-                $router->buildRequest($uri)
-            );
+        if (!$router->match($uri)) {
+            throw new Exception('Page not found', 404);
         }
 
-        dd($uri);
+        $middlewares = HttpKernel::resolve(
+            static::getGroup(),
+            $router->params['middlewares'] ?? []
+        );
+        $request = $router->buildRequest($uri);
+        $controllerAction = $router->buildControllerAction();
+
+        $chain = array_reverse($middlewares) |>
+                (fn(array $middlewares) => array_reduce(
+                    $middlewares,
+                    function (callable $next, Middleware $middleware) {
+                        return fn (Request $request) => $middleware->handle($request, $next);
+                    },
+                    $controllerAction
+                ));
+
+        HttpKernel::responseHandler(static::getGroup())
+            ->render($request, $chain);
+    }
+
+    protected function buildControllerAction(): callable
+    {
+        $callable = $this->params['action']
+            ? [$this->params['controller'], $this->params['action']]
+            : $this->params['controller'];
+
+        return fn(Request $request) => container()->call(
+            $callable,
+            ['request' => $request]
+        );
     }
 
     protected function buildRequest(string $uri): Request
     {
         $reflection = new ReflectionMethod($this->params['controller'], $this->params['action'] ?? '__invoke');
-        $requestParam = array_find($reflection->getParameters(), fn (ReflectionParameter $param) => $param->getName() === 'request');
+        $requestParam = array_find($reflection->getParameters(), fn(ReflectionParameter $param) => $param->getName() === 'request');
         $requestType = $requestParam?->getType()?->getName() ?? Request::class;
 
         return container()->make(
@@ -58,12 +82,12 @@ class Router
             [
                 'currentUri' => $uri,
                 'group' => static::getGroup(),
-                'params' => $router->params['args'] ?? []
+                'params' => $this->params['args'] ?? []
             ]
         );
     }
 
-    protected function match(string $uri): true
+    protected function match(string $uri): bool
     {
         $group = static::getGroup();
         $method = strtoupper($_SERVER['REQUEST_METHOD']);
@@ -77,7 +101,7 @@ class Router
             }
         }
 
-        throw new Exception(__CLASS__ . ": Route [$uri] not found.", 404);
+        return false;
     }
 
     protected function buildParams(string $regex, array $matches, array $params): array
