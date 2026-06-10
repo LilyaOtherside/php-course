@@ -6,6 +6,8 @@ use Core\Enums\Group;
 use Core\Traits\Router\RouteBuilder;
 use Core\Traits\Singleton;
 use Exception;
+use ReflectionMethod;
+use ReflectionParameter;
 
 class Router
 {
@@ -38,15 +40,27 @@ class Router
                     new $router->params['controller'],
                     $router->params['action'] ?? '__invoke'
                 ],
-                new Request(
-                    $uri,
-                    static::getGroup(),
-                    $router->params['args'] ?? []
-                )
+                $router->buildRequest($uri)
             );
         }
 
         dd($uri);
+    }
+
+    protected function buildRequest(string $uri): Request
+    {
+        $reflection = new ReflectionMethod($this->params['controller'], $this->params['action'] ?? '__invoke');
+        $requestParam = array_find($reflection->getParameters(), fn (ReflectionParameter $param) => $param->getName() === 'request');
+        $requestType = $requestParam?->getType()?->getName() ?? Request::class;
+
+        return container()->make(
+            $requestType,
+            [
+                'currentUri' => $uri,
+                'group' => static::getGroup(),
+                'params' => $router->params['args'] ?? []
+            ]
+        );
     }
 
     protected function match(string $uri): true
