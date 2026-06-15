@@ -14,6 +14,10 @@
     "larapack/dd": "^1.1",
     "ext-pdo": "*",
     "vlucas/phpdotenv": "^5.6",
-    "php-di/php-di": "^7.1"
+    "php-di/php-di": "^7.1",
+    "symfony/console": "^8.1"
+  },
+  "scripts": {
+    "cli": "@php cli.php"
   }
 }
