@@ -35,7 +35,7 @@ class Run extends Base
     private function runMigrations(array $files, int $batch): void
     {
         foreach($files as $fileName) {
-            $name = preg_replace('/^[\d_]+|\.php$/', '', $fileName);
+            $name = $this->parseName($fileName);
             $this->io->writeln('<info>- Running migration: ' . $fileName . '</info>');
 
             $obj = require static::MIGRATIONS_DIR . $fileName;

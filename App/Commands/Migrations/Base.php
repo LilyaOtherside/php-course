@@ -16,4 +16,9 @@ abstract class Base extends Command
     {
         $this->io = new SymfonyStyle($input, $output);
     }
+
+    protected function parseName(string $name): string
+    {
+        return preg_replace('/^[\d_]+|\.php$/', '', $name);
+    }
 }
