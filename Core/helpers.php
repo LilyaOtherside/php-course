@@ -16,3 +16,8 @@ function db(): PDO
 {
     return DB::connect();
 }
+
+function slug(string $text): string
+{
+    return strtolower(trim(preg_replace('/[\s_]+/', '-', $text)));
+}
