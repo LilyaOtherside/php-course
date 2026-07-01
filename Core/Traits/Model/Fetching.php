@@ -41,4 +41,68 @@ trait Fetching
 
         return static::findBy('id', $id);
     }
+
+    static public function all(): array
+    {
+        return static::select()->get();
+    }
+
+    public function and(string $column, string $op, mixed $value): static
+    {
+        static::query()?->set('where', 'AND');
+        return $this->where($column, $op, $value);
+    }
+
+    public function or(string $column, string $op, mixed $value): static
+    {
+        static::query()?->set('where', 'OR');
+        return $this->where($column, $op, $value);
+    }
+
+    /**
+     * Product::where()->....
+     * Product::select()->where()...
+     * @param string $column
+     * @param string $op
+     * @param mixed $value
+     * @return $this
+     */
+    protected function where(string $column, string $op, mixed $value): static
+    {
+        $obj = static::query()?->exists('from') ? $this : static::select();
+
+        if (!static::query()?->exists('where')) {
+            static::query()?->set('where', 'WHERE');
+        }
+
+        static::query()?->set('where', $this->buildCondition($column, $op, $value));
+
+        return $obj;
+    }
+
+    private function buildCondition(string $column, string $op, mixed $value): string
+    {
+        if (is_null($value)) {
+            return "$column IS NULL";
+        }
+
+        if (is_bool($value)) {
+            return "$column $op " . ($value ? 'TRUE' : 'FALSE');
+        }
+
+        if (in_array(strtolower($op), ['in', 'not in']) && is_array($value)) {
+            $placeholder = [];
+
+            foreach ($value as $item) {
+                $key = static::query()?->nextPlaceholder('in');
+                static::query()?->addBinding($key, $item);
+                $placeholder[] = ":$key";
+            }
+            return "$column IN (" . implode(', ', $placeholder) . ")";
+        }
+
+        $key = static::query()?->nextPlaceholder('w');
+        static::query()?->addBinding($key, $value);
+        return "$column $op :$key";
+    }
 }

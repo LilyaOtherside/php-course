@@ -2,6 +2,7 @@
 
 namespace App\Commands;
 
+use Database\seeders\ContentSeeder;
 use Seeders\Setup\AdminSeeder;
 use Seeders\Setup\RolesSeeder;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -35,6 +36,8 @@ class Seed extends Command
             }
 
             return self::SUCCESS;
+        } else {
+            new ContentSeeder()->run();
         }
 
         return self::SUCCESS;

@@ -10,4 +10,9 @@ class Product extends Model
     {
         return 'products';
     }
+
+    public function isActive(): bool
+    {
+        return $this->is_active ?? false;
+    }
 }

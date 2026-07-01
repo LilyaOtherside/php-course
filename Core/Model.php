@@ -4,10 +4,11 @@ namespace Core;
 
 use Core\Traits\Model\Actions;
 use Core\Traits\Model\Fetching;
+use Core\Traits\Model\Queryable;
 
 abstract class Model
 {
-    use Actions, Fetching;
+    use Queryable, Actions, Fetching;
 
     protected ?int $id = null;
 
