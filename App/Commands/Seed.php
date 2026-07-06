@@ -32,12 +32,12 @@ class Seed extends Command
             $output->writeln('<info>Seeding setup seeds</info>');
 
             foreach ($this->setup as $class) {
-                new $class()->run();
+                container()->call([$class, 'run']);
             }
 
             return self::SUCCESS;
         } else {
-            new ContentSeeder()->run();
+            container()->call([ContentSeeder::class, 'run']);
         }
 
         return self::SUCCESS;

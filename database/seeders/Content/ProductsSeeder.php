@@ -6,15 +6,21 @@ use App\Models\Category;
 use App\Models\Ingredient;
 use App\Models\Product;
 use App\Models\Recipe;
+use App\Services\FileService;
 use PDO;
 
 class ProductsSeeder extends Base
 {
 
+    public function __construct(protected FileService $fileService, protected array $data = [])
+    {
+        parent::__construct($this->data);
+    }
+
     public function run(): void
     {
-        $categories = db()->query('SELECT * FROM categories')->fetchAll(PDO::FETCH_CLASS, Category::class);
-        $ingredients = db()->query('SELECT * FROM ingredients')->fetchAll(PDO::FETCH_CLASS, Ingredient::class);
+        $categories = Category::all();
+        $ingredients = Ingredient::all();
 
         foreach($this->data as $productData) {
             $slug = slug($productData['name']);
@@ -23,6 +29,12 @@ class ProductsSeeder extends Base
                 $categorySlug = slug($productData['category']);
                 $category = array_find($categories, fn($cat) => $cat->slug === $categorySlug);
 
+                $thumbnailData = [
+                    'temp_name' => BASE_DIR . '/public/assets/to-upload/' . $productData['thumbnail'],
+                    'name' => $productData['thumbnail'],
+                ];
+
+                $thumbnail = $this->fileService->save($thumbnailData, "products/$slug", true);
                 $product = Product::createAndReturn([
                     'slug' => $slug,
                     'name' => $productData['name'],
@@ -32,7 +44,7 @@ class ProductsSeeder extends Base
                     'discount' => rand(0, 30),
                     'is_active' => true,
                     'additional' => !empty($productData['additional']) ? 1 : 0,
-                    'thumbnail' => $productData['thumbnail'],
+                    'thumbnail' => $thumbnail,
                 ]);
 
                 if ($product) {

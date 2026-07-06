@@ -2,12 +2,9 @@
 
 const BASE_DIR = __DIR__;
 
-require BASE_DIR . '/vendor/autoload.php';
+require_once BASE_DIR . '/bootstrap/app.php';
 
 use Core\Cli;
-use Dotenv\Dotenv;
-
-Dotenv::createUnsafeImmutable(BASE_DIR)->load();
 
 try {
     new Cli()->run();

@@ -8,4 +8,18 @@ abstract class Controller
     {
         return compact('template', 'data');
     }
+
+    protected function redirect(string $path, array $errors = [], array $fields = []): void
+    {
+        $url = route($path);
+
+        if (!empty($errors)) {
+            $_SESSION['errors'] = $errors;
+        }
+        if (!empty($fields)) {
+            $_SESSION['fields'] = $fields;
+        }
+
+        redirect($url);
+    }
 }

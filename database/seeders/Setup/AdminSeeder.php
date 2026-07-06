@@ -18,11 +18,13 @@ class AdminSeeder extends Seeders
             throw new Exception('Role "admin" does not exists.');
         }
 
-        User::create([
-            'name' => 'Admin',
-            'email' => getenv('ADMIN_EMAIL'),
-            'password' => password_hash(getenv('ADMIN_PASSWORD'), PASSWORD_ARGON2I),
-            'role_id' => $role->id
-        ]);
+        if (!User::where('email', '=',  getenv('ADMIN_EMAIL'))->exists()) {
+            User::create([
+                'name' => 'Admin',
+                'email' => getenv('ADMIN_EMAIL'),
+                'password' => password_hash(getenv('ADMIN_PASSWORD'), PASSWORD_ARGON2I),
+                'role_id' => $role->id
+            ]);
+        }
     }
 }

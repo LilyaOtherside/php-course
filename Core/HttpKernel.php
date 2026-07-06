@@ -2,6 +2,7 @@
 
 namespace Core;
 
+use App\Middlewares\AuthMiddleware;
 use App\Middlewares\GuestMiddleware;
 use Core\Enums\Group;
 use Core\Middlewares\SessionMiddleware;
@@ -17,6 +18,7 @@ class HttpKernel
      */
     static private array $aliases = [
         'guest' => GuestMiddleware::class,
+        'auth' => AuthMiddleware::class,
         'session' => SessionMiddleware::class,
     ];
 

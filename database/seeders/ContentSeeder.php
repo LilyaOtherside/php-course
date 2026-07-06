@@ -22,12 +22,9 @@ class ContentSeeder extends Seeders
             // prepare data
             $this->prepareContent();
 
-            // call CategoriesSeeder
-            new CategoriesSeeder($this->categories)->run();
-            // call IngredientsSeeder
-            new IngredientsSeeder($this->ingredients)->run();
-            // call ProductsSeeder
-            new ProductsSeeder($this->products)->run();
+            container()->make(CategoriesSeeder::class, ['data' => $this->categories])->run();
+            container()->make(IngredientsSeeder::class, ['data' => $this->ingredients])->run();
+            container()->make(ProductsSeeder::class, ['data' => $this->products])->run();
 
             db()->commit();
         } catch (Throwable $th) {
