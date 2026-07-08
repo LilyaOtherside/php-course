@@ -18,11 +18,14 @@ class AuthController extends Controller
     {
         if ($request->validate()) {
             $user = User::findBy('email', $request->get('email'));
+            # TODO - HomeWork
+            # $user = User::with('role')->where('email', '=', $request->get('email'))->first();
 
             if (password_verify($request->get('password'), $user->password)) {
-                dd('valid');
                 // Auth user
+                $request->auth()->set($user);
                 // redirect
+                $this->redirect('');
             }
         }
 

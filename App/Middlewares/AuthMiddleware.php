@@ -10,7 +10,7 @@ class AuthMiddleware extends Middleware
 
     protected function process(Request $request, callable $next)
     {
-        if (true) {
+        if (!$request->auth()->exists()) {
             redirect('/login');
         }
 

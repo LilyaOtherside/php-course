@@ -46,7 +46,7 @@ class Validator extends Request
 
                 if (!$this->runRule($rule, $value, $parameters)) {
                     $this->setRuleError($field, $rule, $parameters, $value);
-                    break;
+//                    break;
                 }
             }
         }
