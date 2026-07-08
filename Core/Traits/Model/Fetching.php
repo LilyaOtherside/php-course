@@ -23,6 +23,12 @@ trait Fetching
         $query->bindValue('value', $value);
         $query->execute();
 
+
+        logger(
+            'Model ['. static::class . ']: ' . $query->queryString,
+            sql: true
+        );
+
         // $obj->name = $arr['name'] => $attributes['name'] = $arr['name']
         return $query->fetchObject(static::class);
     }

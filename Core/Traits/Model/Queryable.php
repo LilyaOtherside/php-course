@@ -10,7 +10,8 @@ trait Queryable
     static protected ?Query $query = null;
 
     static protected array $allowedMethods = [
-        'where'
+        'where',
+        'with'
     ];
 
     public function __call(string $name, array $arguments)
@@ -67,9 +68,14 @@ trait Queryable
         $query->execute($bindings);
         $result = $query->fetchAll(\PDO::FETCH_CLASS, static::class);
 
+        logger(
+            'Model ['. static::class . ']: ' . $this->toSql(),
+            sql: true
+        );
+
         static::reset();
 
-        return $result;
+        return !empty($this->relations) ? $this->getWithRelations($result) : $result;
     }
 
     public function exists(): bool

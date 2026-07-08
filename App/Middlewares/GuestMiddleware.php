@@ -10,9 +10,9 @@ class GuestMiddleware extends Middleware
 
     protected function process(Request $request, callable $next)
     {
-//        if (auth()->exists()) {
-//            redirect(); //
-//        }
+        if ($request->auth()->exists()) {
+            redirect('/');
+        }
 
         return $next($request);
     }

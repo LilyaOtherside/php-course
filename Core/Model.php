@@ -5,10 +5,11 @@ namespace Core;
 use Core\Traits\Model\Actions;
 use Core\Traits\Model\Fetching;
 use Core\Traits\Model\Queryable;
+use Core\Traits\Model\Relationship;
 
 abstract class Model
 {
-    use Queryable, Actions, Fetching;
+    use Queryable, Actions, Fetching, Relationship;
 
     protected ?int $id = null;
 
@@ -24,5 +25,10 @@ abstract class Model
     public function __set(string $name, $value): void
     {
         $this->attributes[$name] = $value;
+    }
+
+    public function __isset(string $name): bool
+    {
+        return isset($this->$name) || isset($this->attributes[$name]);
     }
 }

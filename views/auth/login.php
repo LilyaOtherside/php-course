@@ -7,6 +7,8 @@
                         <div class="card-header">
                             <h3 class="mb-1">Welcome back</h3>
                             <p class="text-muted mb-0">Sign in to manage orders, products and more.</p>
+                            <?= showError('email') ?>
+                            <?= showError('password') ?>
                         </div>
                         <div class="card-body">
                             <div class="mb-3">
