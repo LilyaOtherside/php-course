@@ -38,8 +38,8 @@ class FileService
 
     }
 
-    static public function url()
+    static public function url(string $path): string
     {
-
+        return route("storage/$path");
     }
 }
