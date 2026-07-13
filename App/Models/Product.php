@@ -14,8 +14,11 @@ class Product extends Model
         return 'products';
     }
 
-    public function isActive(): bool
+    public function getPrice(): float
     {
-        return $this->is_active ?? false;
+        $price = $this->attributes['price']; // $this->price
+        $discount = $this->attributes['discount'];
+
+        return round($price * $discount / 100, 2);
     }
 }

@@ -2,18 +2,33 @@
 
 namespace App\Controllers;
 
+use App\Models\Category;
 use App\Models\Product;
+use App\Repositories\ProductsRepository;
 use Core\Controller;
 use Core\Request;
 
 class HomeController extends Controller
 {
+    public function __construct(protected ProductsRepository $repository)
+    {
+    }
+
     public function __invoke(Request $request)
     {
-        $products = Product::with('category', 'recipes.ingredient')->get();
+        $perPage = (int) $request->get('perPage', 10);
+        $page = (int) $request->get('page', 1);
+        $currentCategory = $request->get('category');
+
         return $this->response(
             'dashboard/index',
-            compact('products')
+            [
+                'products' => $this->repository->extendedQuery($currentCategory)->paginate($perPage, $page) ?? [],
+                'additionalProducts' => $this->repository->extendedQuery(additional: true)->get(),
+                'categories' => Category::all(),
+                'currentCategory' => $currentCategory,
+                'perPage' => $perPage,
+            ]
         );
     }
 }

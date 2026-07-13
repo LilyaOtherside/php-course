@@ -13,7 +13,7 @@ trait Relationship
     protected function with(string ...$relations): static
     {
         $obj = static::query()?->exists('from') ? $this : static::select();
-        $obj->relations = $relations;
+        $obj->relations = array_unique(array_merge($obj->relations, $relations));
 
         return $obj;
     }
@@ -39,12 +39,20 @@ trait Relationship
 
     private function assignSecondRelation(array &$queryResult, string $firstRelation, string $secondRelation): void
     {
+        $allRelated = [];
+
         foreach ($queryResult as $object) {
             if (!empty($object->$firstRelation) && is_array($object->$firstRelation)) {
-                $attributes = $this->reflectionAttributes(array_first($object->$firstRelation));
-                $object->$firstRelation = $this->reflectRelation($attributes, $object->$firstRelation, $secondRelation);
+                array_push($allRelated, ...$object->$firstRelation);
             }
         }
+
+        if (empty($allRelated)) {
+            return;
+        }
+
+        $attributes = $this->reflectionAttributes(array_first($allRelated));
+        $this->reflectRelation($attributes, $allRelated, $secondRelation);
     }
 
     private function reflectRelation(array $attributes, array $result, string $relationName): array

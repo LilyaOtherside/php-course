@@ -34,6 +34,26 @@ function route(string $path = ''): string
     return $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'] . '/' . $path;
 }
 
+function routeWithParams(string $path, array $params = []): string
+{
+    $uri = route($path);
+    $params = array_filter(
+        array_merge(
+            $_GET,
+            $params
+        ),
+        fn ($v) => !is_null($v)
+    );
+
+    $uriParams = '';
+
+    foreach ($params as $key => $value) {
+        $uriParams .= $key . '=' . $value . '&';
+    }
+
+    return $uri . (!empty($uriParams) ? '?' . trim($uriParams, '&') : '');
+}
+
 function showError(string $key): string
 {
     if (!empty($_SESSION['errors'][$key])) {
@@ -60,4 +80,9 @@ function field(string $key): mixed
 function logger(string $message, array $data = [], bool $sql = false): void
 {
     Logger::log($message, $data, $sql);
+}
+
+function price(string $price): string
+{
+    return "$price $";
 }

@@ -12,6 +12,6 @@
 <?php $bodyClass = trim('app-body ' . ($bodyClass ?? '')); ?>
 <body class="<?= $bodyClass ?>">
 <header class="app-header shadow-sm">
-<!--    --><?php //Core\View::render('parts/navigation') ?>
+    <?php Core\View::render('parts/navigation') ?>
 </header>
 <main id="main-content" class="app-main">

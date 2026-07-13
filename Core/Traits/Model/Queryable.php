@@ -11,7 +11,10 @@ trait Queryable
 
     static protected array $allowedMethods = [
         'where',
-        'with'
+        'with',
+        'join', // ::join | ->join
+        'leftJoin',
+        'rightJoin',
     ];
 
     public function __call(string $name, array $arguments)
@@ -86,5 +89,36 @@ trait Queryable
     public function toSql(): string
     {
         return static::query()?->get();
+    }
+
+    public function paginate(int $perPage = 10, int $page = 1): array
+    {
+        $obj = static::query()?->exists('from') ? $this : static::select();
+
+        $currentPage = $page - 1;
+
+        $innerSql = static::query()?->get();
+        $bindings = static::query()?->getBindings();
+        $queryCount = "SELECT COUNT(*) as pagination_total FROM ($innerSql) tmpr";
+
+        static::query()?->set('limit', (string) $perPage);
+        static::query()?->set('offset', (string) $currentPage * $perPage);
+
+        $countResult = db()->prepare($queryCount);
+        $countResult->execute($bindings);
+        $total = $countResult->fetch()['pagination_total'] ?? 0;
+        $totalPages = $total > 0 ? (int) ceil($total / $perPage) : 0;
+
+        return [
+            'rows' => $obj->get(),
+            'meta' => [
+                'total' => $total,
+                'current_page' => $page,
+                'per_page' => $perPage,
+                'total_pages' => $totalPages,
+                'next_page' => $page < $totalPages ? $page + 1 : null,
+                'prev_page' => $currentPage > 0 ? $page - 1 : null,
+            ]
+        ];
     }
 }

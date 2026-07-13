@@ -65,6 +65,21 @@ trait Fetching
         return $this->where($column, $op, $value);
     }
 
+    public function groupBy(string ...$columns): static
+    {
+        foreach ($columns as $column) {
+            static::query()?->set('group', $column);
+        }
+
+        return $this;
+    }
+
+    public function having(string $condition): static
+    {
+        static::query()?->set('having', $condition);
+        return $this;
+    }
+
     /**
      * Product::where()->....
      * Product::select()->where()...
@@ -84,6 +99,32 @@ trait Fetching
         static::query()?->set('where', $this->buildCondition($column, $op, $value));
 
         return $obj;
+    }
+
+    protected function join(string $table, string $type = 'INNER', string ...$conditions): static
+    {
+        $obj = static::query()?->exists('from') ? $this : static::select();
+
+        if ($type !== 'INNER') {
+            static::query()?->set('join', $type);
+        }
+
+        static::query()?->set('join', "JOIN $table ON " . implode(' ', $conditions));
+        return $obj;
+    }
+
+    protected function leftJoin(string $table, string ...$conditions): static
+    {
+        $obj = static::query()?->exists('from') ? $this : static::select();
+
+        return $obj->join($table, 'LEFT', ...$conditions);
+    }
+
+    protected function rightJoin(string $table, string ...$conditions): static
+    {
+        $obj = static::query()?->exists('from') ? $this : static::select();
+
+        return $obj->join($table, 'LEFT', ...$conditions);
     }
 
     private function buildCondition(string $column, string $op, mixed $value): string
