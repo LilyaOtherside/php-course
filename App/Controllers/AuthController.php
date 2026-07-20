@@ -31,4 +31,10 @@ class AuthController extends Controller
 
         $this->redirect('login', $request->errors());
     }
+
+    public function logout(Request $request)
+    {
+        $request->auth()->destroy();
+        $this->redirect('/');
+    }
 }

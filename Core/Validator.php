@@ -157,4 +157,15 @@ class Validator extends Request
         }
         return [$rule, []];
     }
+
+    protected function isPositive(float $value, string $key, string $message): bool
+    {
+        $result = $value >= 0;
+
+        if (!$result) {
+            $this->setError($key, $message);
+        }
+
+        return $result;
+    }
 }

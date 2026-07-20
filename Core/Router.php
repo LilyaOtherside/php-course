@@ -5,6 +5,7 @@ namespace Core;
 use Core\Enums\Group;
 use Core\Middlewares\Middleware;
 use Core\Traits\Router\RouteBuilder;
+use Core\Traits\Router\RouterResource;
 use Core\Traits\Singleton;
 use Exception;
 use ReflectionMethod;
@@ -12,7 +13,7 @@ use ReflectionParameter;
 
 class Router
 {
-    use Singleton, RouteBuilder;
+    use Singleton, RouteBuilder, RouterResource;
 
     /**
      * @var array
@@ -23,7 +24,7 @@ class Router
      *]
      */
     protected array $routes = [], $params = [];
-    public string $currentRoute = '', $currentHttpMethod = '';
+    public string $currentRoute = '', $currentHttpMethod = '', $prefix = '';
     protected array $convertTypes = [
         'd' => 'int',
         '.' => 'string'

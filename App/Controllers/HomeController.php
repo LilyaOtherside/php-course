@@ -23,8 +23,8 @@ class HomeController extends Controller
         return $this->response(
             'dashboard/index',
             [
-                'products' => $this->repository->extendedQuery($currentCategory)->paginate($perPage, $page) ?? [],
-                'additionalProducts' => $this->repository->extendedQuery(additional: true)->get(),
+                'products' => $this->repository->extendedQuery($currentCategory, available: true)->paginate($perPage, $page) ?? [],
+                'additionalProducts' => $this->repository->extendedQuery(available: true, additional: true)->get(),
                 'categories' => Category::all(),
                 'currentCategory' => $currentCategory,
                 'perPage' => $perPage,

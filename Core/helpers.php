@@ -29,6 +29,12 @@ function redirect(string $url): void
     exit;
 }
 
+function redirectBack(): void
+{
+    $referer = $_SERVER['HTTP_REFERER'] ?? '/';
+    redirect($referer);
+}
+
 function route(string $path = ''): string
 {
     return $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'] . '/' . $path;
@@ -85,4 +91,21 @@ function logger(string $message, array $data = [], bool $sql = false): void
 function price(string $price): string
 {
     return "$price $";
+}
+
+function navLink(string $path, string $label, string $classes = ''): string
+{
+    $currentPath = trim(
+        parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/',
+        '/'
+    );
+
+    return sprintf(
+        '<a href="%s" class="nav-link %s %s" %s>%s</a>',
+        route($path),
+        $classes,
+        $currentPath === $path ? 'active disabled' : '',
+        $currentPath === $path ? 'aria-current="page"' : '',
+        ucfirst($label)
+    );
 }

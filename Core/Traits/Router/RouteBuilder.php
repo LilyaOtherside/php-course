@@ -12,8 +12,9 @@ trait RouteBuilder
     static protected function setUri(string $uri): static
     {
         $router = static::getInstance(); // Singleton
-
-        $router->currentRoute = preg_replace('/\//', '\\/', $uri)
+        $router->currentRoute = $router->prefix . (!empty($uri) ? '/' . $uri : $uri)
+                |> (fn (string $uri) => trim($uri, '/'))
+                |> (fn (string $uri) => preg_replace('/\//', '\\/', $uri))
                 |> (fn (string $uri) => preg_replace('/{([\w-]+):([^}]+)}/', '(?P<$1>$2)', $uri))
                 |> (fn (string $uri) => "/^{$uri}$/i");
 
@@ -59,10 +60,14 @@ trait RouteBuilder
         return $this;
     }
 
-    static public function group(Group $group, callable $function): void
+    static public function group(Group $group, callable $function, ?string $prefix = null): void
     {
         $router = static::getInstance();
         $router->group = $group;
+
+        if ($prefix) {
+            $router->prefix = $prefix;
+        }
 
         $function();
     }

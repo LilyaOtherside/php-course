@@ -8,10 +8,10 @@
         </button>
         <div class="collapse navbar-collapse justify-content-between" id="navbarPrimary">
             <ul class="navbar-nav align-items-lg-center gap-lg-2 me-lg-auto">
-<!--                <li class="nav-item">-->
-<!--                    --><?php //= navLink('admin/products', 'Products') ?>
-<!--                </li>-->
-<!--                <li class="nav-item">-->
+                <li class="nav-item">
+                    <?= navLink('admin/products', 'Products') ?>
+                </li>
+<!--              §  <li class="nav-item">-->
 <!--                    --><?php //= navLink('admin/categories', 'Categories') ?>
 <!--                </li>-->
 <!--                <li class="nav-item">-->

@@ -2,6 +2,7 @@
 
 namespace Core;
 
+use App\Middlewares\AdminMiddleware;
 use App\Middlewares\AuthMiddleware;
 use App\Middlewares\GuestMiddleware;
 use Core\Enums\Group;
@@ -20,6 +21,7 @@ class HttpKernel
         'guest' => GuestMiddleware::class,
         'auth' => AuthMiddleware::class,
         'session' => SessionMiddleware::class,
+        'admin' => AdminMiddleware::class,
     ];
 
     static private array $groups = [

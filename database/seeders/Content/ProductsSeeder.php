@@ -30,7 +30,7 @@ class ProductsSeeder extends Base
                 $category = array_find($categories, fn($cat) => $cat->slug === $categorySlug);
 
                 $thumbnailData = [
-                    'temp_name' => BASE_DIR . '/public/assets/to-upload/' . $productData['thumbnail'],
+                    'tmp_name' => BASE_DIR . '/public/assets/to-upload/' . $productData['thumbnail'],
                     'name' => $productData['thumbnail'],
                 ];
 

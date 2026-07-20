@@ -55,13 +55,17 @@ trait Fetching
 
     public function and(string $column, string $op, mixed $value): static
     {
-        static::query()?->set('where', 'AND');
+        $whereExists = static::query()?->exists('where');
+
+        static::query()?->set('where', $whereExists ? 'AND' : 'WHERE');
         return $this->where($column, $op, $value);
     }
 
     public function or(string $column, string $op, mixed $value): static
     {
-        static::query()?->set('where', 'OR');
+        $whereExists = static::query()?->exists('where');
+
+        static::query()?->set('where', $whereExists ? 'OR' : 'WHERE');
         return $this->where($column, $op, $value);
     }
 

@@ -20,7 +20,7 @@ class FileService
         }
 
         $args = [
-            $file['temp_name'],
+            $file['tmp_name'],
             $dirPath . '/' . $file['name'],
         ];
         $funcName = $isSeed ? 'copy' : 'move_uploaded_file';
