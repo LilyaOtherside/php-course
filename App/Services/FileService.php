@@ -33,9 +33,27 @@ class FileService
         return $path . '/' . $file['name']; // products/1/image.png
     }
 
-    public function delete()
+    public function delete(string $path): void
     {
+        $fullPath = STORAGE_DIR . (!empty($path) ? "/$path" : '');
+        if (file_exists($fullPath)) {
+            if (!is_dir($fullPath)) {
+                unlink($fullPath);
+            } else {
+                $files = array_diff(scandir($fullPath), ['.', '..']);
 
+                if (empty($files)) {
+                    rmdir($fullPath);
+                }
+            }
+
+            $slicePath = explode('/', $path);
+            array_pop($slicePath);
+
+            if (!empty($slicePath)) {
+                $this->delete(implode('/', $slicePath));
+            }
+        }
     }
 
     static public function url(string $path): string

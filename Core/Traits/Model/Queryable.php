@@ -4,6 +4,8 @@ namespace Core\Traits\Model;
 
 use BadMethodCallException;
 use Core\Query;
+use Exception;
+use PDO;
 
 trait Queryable
 {
@@ -15,6 +17,7 @@ trait Queryable
         'join', // ::join | ->join
         'leftJoin',
         'rightJoin',
+        'orderBy',
     ];
 
     public function __call(string $name, array $arguments)
@@ -69,7 +72,7 @@ trait Queryable
 
         $query = db()->prepare($sql);
         $query->execute($bindings);
-        $result = $query->fetchAll(\PDO::FETCH_CLASS, static::class);
+        $result = $query->fetchAll(PDO::FETCH_CLASS, static::class);
 
         logger(
             'Model ['. static::class . ']: ' . $this->toSql(),
@@ -120,5 +123,32 @@ trait Queryable
                 'prev_page' => $currentPage > 0 ? $page - 1 : null,
             ]
         ];
+    }
+
+    public function first(): static|null
+    {
+        if (!static::query()) {
+            throw new Exception('Query is empty');
+        }
+
+        $result = $this->get();
+        return !empty($result) ? $result[0] : null;
+    }
+
+    protected function orderBy(array $columns): static
+    {
+        $obj = static::query()?->exists('from') ? $this : static::select();
+
+        $columns = array_map(
+            fn ($key, $order) => "$key $order",
+            array_keys($columns),
+            array_values($columns)
+        );
+
+        foreach ($columns as $column) {
+            static::query()?->set('order', $column);
+        }
+
+        return $obj;
     }
 }
