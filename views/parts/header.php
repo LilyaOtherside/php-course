@@ -15,3 +15,10 @@
     <?php Core\View::render('parts/navigation') ?>
 </header>
 <main id="main-content" class="app-main">
+    <div class="container notification-container" aria-live="polite">
+        <div class="row">
+            <div class="col-12">
+                <?= showNotifications() ?>
+            </div>
+        </div>
+    </div>

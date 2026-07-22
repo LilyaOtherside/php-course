@@ -40,6 +40,22 @@ function route(string $path = ''): string
     return $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'] . '/' . $path;
 }
 
+function sortableLink(string $path, string $name, string $column): string
+{
+    $direction = !empty($_GET['orders'][$column]) && $_GET['orders'][$column] === 'asc' ? 'desc' : 'asc';
+    $orders = $_GET['orders'] ?? [];
+    $orders[$column] = $direction;
+
+    $directionIcon = $direction === 'asc' ? '<i class="fa-solid fa-arrow-down"></i>' : '<i class="fa-solid fa-arrow-up"></i>';
+
+    return sprintf(
+        '<a href="%s">%s %s</a>',
+        routeWithParams($path, compact('orders')),
+        $directionIcon,
+        $name
+    );
+}
+
 function routeWithParams(string $path, array $params = []): string
 {
     $uri = route($path);
@@ -48,13 +64,19 @@ function routeWithParams(string $path, array $params = []): string
             $_GET,
             $params
         ),
-        fn ($v) => !is_null($v)
+        fn($v) => !is_null($v)
     );
 
     $uriParams = '';
 
     foreach ($params as $key => $value) {
-        $uriParams .= $key . '=' . $value . '&';
+        if (!is_array($value)) {
+            $uriParams .= $key . '=' . $value . '&';
+        } else {
+            foreach ($value as $i => $v) {
+                $uriParams .= $key . "[$i]=" . $v . '&';
+            }
+        }
     }
 
     return $uri . (!empty($uriParams) ? '?' . trim($uriParams, '&') : '');
@@ -108,4 +130,30 @@ function navLink(string $path, string $label, string $classes = ''): string
         $currentPath === $path ? 'aria-current="page"' : '',
         ucfirst($label)
     );
+}
+
+function notify(string $message, string $type = 'success'): void
+{
+    $_SESSION['notifications'][$type][] = $message;
+}
+
+function showNotifications(): string
+{
+    $output = '';
+
+    if (!empty($_SESSION['notifications'])) {
+        $notifications = $_SESSION['notifications'];
+        unset($_SESSION['notifications']);
+        foreach ($notifications as $type => $data) {
+            foreach ($data as $message) {
+                $output .= sprintf(
+                    '<div class="alert alert-%s alert-dismissible fade show" role="alert">%s</div>',
+                    $type,
+                    $message
+                );
+            }
+        }
+    }
+
+    return $output;
 }

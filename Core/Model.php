@@ -4,12 +4,13 @@ namespace Core;
 
 use Core\Traits\Model\Actions;
 use Core\Traits\Model\Fetching;
+use Core\Traits\Model\Observable;
 use Core\Traits\Model\Queryable;
 use Core\Traits\Model\Relationship;
 
 abstract class Model
 {
-    use Queryable, Actions, Fetching, Relationship;
+    use Queryable, Actions, Fetching, Relationship, Observable;
 
     protected ?int $id = null;
 

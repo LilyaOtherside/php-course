@@ -26,7 +26,7 @@
     <div class="container notification-container" aria-live="polite">
         <div class="row">
             <div class="col-12">
-<!--                --><?php //= showNotifications() ?>
+                <?= showNotifications() ?>
             </div>
         </div>
     </div>

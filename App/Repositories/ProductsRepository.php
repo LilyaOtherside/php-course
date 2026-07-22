@@ -44,38 +44,86 @@ class ProductsRepository
 
     public function create(Request $request): bool
     {
-        try {
-            $fields = $request->all();
-            $slug = slug($fields['name']);
-            $fields['slug'] = $slug;
-            $fields['category_id'] = !empty($fields['category_id']) ? $fields['category_id'] : null;
-            $fields['additional'] = !empty($fields['additional']) ? 1 : 0;
-            $fields['is_active'] = !empty($fields['is_active']) ? 1 : 0;
-            $ingredients = $this->getIngredients($fields);
-            $fields['thumbnail'] = $this->uploadFile($slug, $request->files()['thumbnail']);
+        $fields = $this->prepareFields($request);
+        $ingredients = $this->getIngredients($fields);
 
+        try {
+            $fields['thumbnail'] = $this->uploadFile($fields['slug'], $request->files()['thumbnail']);
             db()->beginTransaction();
-            // 1. create product
             if (!Product::create($fields)) {
                 logger('Product was not created', ['fields' => $fields]);
                 throw new Exception('Product not created');
             }
             $id = db()->lastInsertId();
-            // 2. add ingredients to product
             $this->assignIngredients($id, $ingredients);
-//            $thumbnail = $this->uploadFile($id, $request->files()['thumbnail']);
-//            $product->update([
-//                'thumbnail' => $thumbnail,
-//            ]);
-            // 3. update product with thumbnail column
             db()->commit();
             return true;
         } catch (Exception $e) {
             if (db()->inTransaction()) {
                 db()->rollBack();
             }
+
+            logger($e->getMessage(), compact('fields'));
+
             return false;
         }
+    }
+
+    public function update(Product $product, Request $request): bool
+    {
+        $fields = $this->prepareFields($request);
+        $ingredients = $this->getIngredients($fields);
+
+        try {
+            if (!empty($request->files()['thumbnail'])) {
+                $fields['thumbnail'] = $this->uploadFile($fields['slug'], $request->files()['thumbnail']);
+            }
+            db()->beginTransaction();
+
+            $product = $product->updateAndReturn($fields);
+
+            $this->deleteProductIngredients($product->id);
+            $this->assignIngredients($product->id, $ingredients);
+            db()->commit();
+            return true;
+        } catch (Exception $e) {
+            if (db()->inTransaction()) {
+                db()->rollBack();
+            }
+
+            logger($e->getMessage(), compact('fields'));
+
+            return false;
+        }
+    }
+
+    public function delete(int $id): bool
+    {
+        try {
+            db()->beginTransaction();
+
+            $this->deleteProductIngredients($id);
+
+            $product = Product::find($id);
+            $product->destroy();
+
+            db()->commit();
+
+            return true;
+        } catch (Exception $exception) {
+            if (db()->inTransaction()) {
+                db()->rollBack();
+            }
+            logger($exception->getMessage(), ['id' => $id]);
+            return false;
+        }
+    }
+
+    private function deleteProductIngredients(int $id): void
+    {
+        $query = db()->prepare("DELETE FROM recipes WHERE product_id = :id");
+        $query->bindParam(':id', $id);
+        $query->execute();
     }
 
     private function assignIngredients(int $id, array $ingredients): void
@@ -116,5 +164,16 @@ class ProductsRepository
         }
 
         return $ingredients;
+    }
+
+    private function prepareFields(Request $request): array
+    {
+        $fields = $request->all();
+        $fields['slug'] = slug($fields['name']);
+        $fields['category_id'] = !empty($fields['category_id']) ? $fields['category_id'] : null;
+        $fields['additional'] = !empty($fields['additional']) ? 1 : 0;
+        $fields['is_active'] = !empty($fields['is_active']) ? 1 : 0;
+
+        return $fields;
     }
 }

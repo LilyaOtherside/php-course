@@ -48,6 +48,13 @@ trait Fetching
         return static::findBy('id', $id);
     }
 
+    static public function findWithRelations(int|string|float $id, array $relations): static|null
+    {
+        return (new static)->where('id', '=', $id)
+            ->with(...$relations)
+            ->first();
+    }
+
     static public function all(): array
     {
         return static::select()->get();
