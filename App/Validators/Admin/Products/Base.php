@@ -19,7 +19,7 @@ class Base extends Validator
         'name.regex' => 'Name should be more than 2 characters and contains letters with symbols (-)',
     ];
 
-    protected function isCategoryExists(?int $categoryId = null): bool
+    protected function isCategoryExists(int|string|null $categoryId = null): bool
     {
         if (is_null($categoryId)) {
             return true;
@@ -44,7 +44,7 @@ class Base extends Validator
 
         $result = $query->exists();
 
-        if (!$result) {
+        if ($result) {
             $this->setError($column, "Product with that $column=$name already exists");
         }
 

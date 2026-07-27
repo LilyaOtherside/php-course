@@ -59,7 +59,7 @@ trait Relationship
     {
         $relationAttribute = array_find(
             $attributes,
-            fn ($attribute) => in_array($relationName, $attribute->getArguments())
+            fn ($attribute) => in_array($relationName, $attribute->getArguments(), true)
         );
 
         [$name, $class, $ownColumn, $bindColumn, $isCollection] = $relationAttribute->getArguments();
@@ -76,7 +76,10 @@ trait Relationship
         bool $isCollection
     ): array
     {
-        $ids = array_values(array_unique(array_map(fn ($item) => $item->$ownColumn, $result)));
+        $ids = array_map(fn ($item) => $item->$ownColumn, $result)
+            |> array_unique(...)
+            |> (fn ($ids) => array_filter($ids, fn ($v) => $v !== null))
+            |> array_values(...);
         $isValid = !empty($ids) && is_array($ids) && array_all($ids, fn ($id) => !is_null($id));
 
         if ($isValid) {

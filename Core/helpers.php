@@ -157,3 +157,8 @@ function showNotifications(): string
 
     return $output;
 }
+
+function auth(): \Core\Auth\WebAuth
+{
+    return \Core\Auth\WebAuth::getInstance();
+}

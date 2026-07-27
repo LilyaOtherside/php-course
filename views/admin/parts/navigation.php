@@ -11,22 +11,23 @@
                 <li class="nav-item">
                     <?= navLink('admin/products', 'Products') ?>
                 </li>
-<!--              §  <li class="nav-item">-->
-<!--                    --><?php //= navLink('admin/categories', 'Categories') ?>
-<!--                </li>-->
-<!--                <li class="nav-item">-->
-<!--                    --><?php //= navLink('admin/ingredients', 'Ingredients') ?>
-<!--                </li>-->
-<!--                <li class="nav-item">-->
-<!--                    --><?php //= navLink('admin/users', 'Users') ?>
-<!--                </li>-->
-<!--                <li class="nav-item">-->
-<!--                    --><?php //= navLink('admin/orders', 'Orders') ?>
-<!--                </li>-->
+                <li class="nav-item">
+                    <?= navLink('admin/categories', 'Categories') ?>
+                </li>
+                <li class="nav-item">
+                    <?= navLink('admin/ingredients', 'Ingredients') ?>
+                </li>
+                <li class="nav-item">
+                    <?= navLink('admin/users', 'Users') ?>
+                </li>
+                <!--                <li class="nav-item">-->
+                <!--                    --><?php //= navLink('admin/orders', 'Orders') ?>
+                <!--                </li>-->
             </ul>
             <ul class="navbar-nav align-items-lg-center gap-lg-3">
                 <li class="nav-item dropdown">
-                    <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false">
                         <?= \Core\Auth\WebAuth::getInstance()->get('name') ?>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">

@@ -1,6 +1,9 @@
 <?php
 
+use App\Controllers\Admin\CategoriesController;
+use App\Controllers\Admin\IngredientsController;
 use App\Controllers\Admin\ProductsController;
+use App\Controllers\Admin\UsersController;
 use Core\Enums\Group;
 use Core\Router;
 
@@ -25,4 +28,7 @@ Router::group(Group::WEB, function () {
         ->controller([\App\Controllers\Admin\DashboardController::class])
         ->middlewares(['auth', 'admin']);
     Router::resource('products', ProductsController::class, ['auth', 'admin'], ['show']);
+    Router::resource('categories', CategoriesController::class, ['auth', 'admin'], ['show']);
+    Router::resource('ingredients', IngredientsController::class, ['auth', 'admin'], ['show']);
+    Router::resource('users', UsersController::class, ['auth', 'admin'], ['show']);
 }, 'admin');

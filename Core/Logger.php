@@ -10,7 +10,7 @@ class Logger
 
     static public function log(string $message, array $data, bool $sql = false): void
     {
-        $file = $sql ? self::SQL_LOG_FILE : self::LOG_DIR;
+        $file = $sql ? self::SQL_LOG_FILE : self::LOG_FILE;
 
         if (!file_exists(self::LOG_DIR)) {
             mkdir(self::LOG_DIR, 0777, true);

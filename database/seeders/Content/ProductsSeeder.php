@@ -54,7 +54,7 @@ class ProductsSeeder extends Base
                         Recipe::create([
                             'product_id' => $product->id,
                             'ingredient_id' => $ingredient->id,
-                            'amount' => $amount,
+                            'amount' => $amount * 1000,
                         ]);
                     }
                 }

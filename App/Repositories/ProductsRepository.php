@@ -75,7 +75,8 @@ class ProductsRepository
         $ingredients = $this->getIngredients($fields);
 
         try {
-            if (!empty($request->files()['thumbnail'])) {
+            $file = $request->files()['thumbnail'];
+            if (!empty($file) && $file['error'] === UPLOAD_ERR_OK) {
                 $fields['thumbnail'] = $this->uploadFile($fields['slug'], $request->files()['thumbnail']);
             }
             db()->beginTransaction();
