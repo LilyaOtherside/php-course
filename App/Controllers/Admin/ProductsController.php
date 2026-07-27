@@ -21,9 +21,19 @@ class ProductsController extends Controller
 
     public function index(Request $request)
     {
+        $filters = $request->get('filter', []);
+
         $perPage = (int) $request->get('perPage', 10);
         $page = (int) $request->get('page', 1);
-        $productsQuery = $this->repository->extendedQuery();
+        $productsQuery = $this->repository->extendedQuery(
+            !empty($filters['category']) ? $filters['category'] : null,
+            $filters['available'] ?? null,
+            $filters['additional'] ?? null,
+        );
+
+        if (isset($filters['is_active'])) {
+            $productsQuery->where('products.is_active', 'IS', true);
+        }
 
         if ($request->has('orders')) {
             $productsQuery->orderBy($request->get('orders'));
@@ -37,6 +47,7 @@ class ProductsController extends Controller
                 'products' => $products['rows'],
                 'categories' => Category::all(),
                 'meta' => $products['meta'],
+                'filters' => $filters,
             ]
         );
     }

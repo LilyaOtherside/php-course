@@ -22,7 +22,7 @@ class View
 
     static public function paginate(string $url, array $data = [], int $buffer = 2): void
     {
-        if (empty($data)) {
+        if (empty($data) || empty($data['total']) || $data['total'] < 1) {
             return;
         }
 

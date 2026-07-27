@@ -15,7 +15,7 @@ class EditValidator extends Base
             !$this->isDuplicate('slug', $slug, $productId),
             $this->isPositive((float) $this->get('price'), 'price', 'Price should be more than 0'),
             $this->isPositive((float) $this->get('discount'), 'discount', 'Discount should be more than 0'),
-            $this->isCategoryExists($this->get('category_id'))
+            $this->isCategoryExists((int)$this->get('category_id'))
         ];
 
         return array_all($result, fn ($item) => $item === true);
