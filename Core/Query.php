@@ -65,7 +65,7 @@ class Query
 
         $query = [];
         if (!empty($this->select)) {
-            $select = !array_all($this->select, fn($column) => str_contains($column, '*'))
+            $select = !array_all($this->select, fn($column) => str_contains($column, '*') || str_contains($column, 'id'))
                 ? array_merge(['id'], $this->select)
                 : $this->select;
             $query[] = 'SELECT ' . implode(', ', $select);

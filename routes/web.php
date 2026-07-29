@@ -21,6 +21,13 @@ Router::group(Group::WEB, function () {
     Router::post('auth')
         ->controller([\App\Controllers\AuthController::class, 'auth'])
         ->middlewares(['guest']);
+
+    Router::get('cart')
+        ->controller([\App\Controllers\CartController::class, 'index'])
+        ->middlewares(['auth']);
+    Router::post('cart/add')
+        ->controller([\App\Controllers\CartController::class, 'add'])
+        ->middlewares(['auth']);
 });
 
 Router::group(Group::WEB, function () {

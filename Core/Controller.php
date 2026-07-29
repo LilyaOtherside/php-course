@@ -9,6 +9,11 @@ abstract class Controller
         return compact('template', 'data');
     }
 
+    protected function responseApi(int $code, array $data = []): array
+    {
+        return compact('code', 'data');
+    }
+
     protected function redirect(string $path, array $errors = [], array $fields = []): void
     {
         $url = route($path);

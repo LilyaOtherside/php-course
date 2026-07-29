@@ -10,13 +10,13 @@
         </div>
         <div class="card-footer d-flex align-items-center justify-content-between">
             <p class="price-tag mb-0"><?= price($product->getPrice()) ?></p>
-            <form action="<?= route('cart/add') ?>" method="post" class="mb-0">
-                <input type="hidden" name="product_id" value="<?= $product->id ?>">
-                <button type="submit" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2">
-                    <i class="fa-solid fa-cart-plus"></i>
-                    <span>Add to cart</span>
-                </button>
-            </form>
+            <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2"
+                    data-add-to-cart
+                    data-product-id="<?= $product->id ?>"
+            >
+                <i class="fa-solid fa-cart-plus"></i>
+                <span>Add to cart</span>
+            </button>
         </div>
     </div>
 </div>

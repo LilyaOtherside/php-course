@@ -8,6 +8,7 @@ use App\Middlewares\GuestMiddleware;
 use Core\Enums\Group;
 use Core\Middlewares\SessionMiddleware;
 use Core\Responses\Contracts\Response;
+use Core\Responses\JsonResponse;
 use Core\Responses\ViewResponse;
 use InvalidArgumentException;
 
@@ -31,11 +32,15 @@ class HttpKernel
 
     static private array $responses = [
         Group::WEB->name => ViewResponse::class,
-//        Group::API->name => ['api'],
+        Group::API->name => JsonResponse::class,
     ];
 
     static public function responseHandler(Group $group): Response
     {
+        if ($group === Group::WEB && isAjax()) {
+            return container()->get(JsonResponse::class);
+        }
+
         return container()->get(static::$responses[$group->name]);
     }
 

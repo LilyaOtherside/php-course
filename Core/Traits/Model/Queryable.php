@@ -84,6 +84,15 @@ trait Queryable
         return !empty($this->relations) ? $this->getWithRelations($result) : $result;
     }
 
+    public function pluck(string $column): array
+    {
+        $result = $this->get();
+
+        return !empty($result)
+            ? array_map(fn ($item) => $item->$column, $result)
+            : [];
+    }
+
     public function exists(): bool
     {
         return !empty($this->get());

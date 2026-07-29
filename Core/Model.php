@@ -32,4 +32,12 @@ abstract class Model
     {
         return isset($this->$name) || isset($this->attributes[$name]);
     }
+
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            ...$this->attributes,
+        ];
+    }
 }

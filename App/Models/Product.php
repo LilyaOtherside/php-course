@@ -14,11 +14,35 @@ class Product extends Model
         return 'products';
     }
 
+    static public function isAvailable(int $productId, int $quantity): bool
+    {
+        $recipesIds = Recipe::select('id')
+            ->where('product_id', '=', $productId)
+            ->pluck('id');
+
+        $availableItems = Recipe::select('recipes.id')
+            ->rightJoin(
+                'ingredients',
+                'recipes.ingredient_id = ingredients.id',
+                'AND',
+                "ingredients.amount >= (recipes.amount * $quantity)"
+            )
+            ->where('recipes.product_id', '=', $productId)
+            ->pluck('id');
+
+        return $recipesIds === $availableItems;
+    }
+
+    public function getDiscount(): float
+    {
+        return round(
+            $this->attributes['price'] * $this->attributes['discount'] / 100,
+            2
+        );
+    }
+
     public function getPrice(): float
     {
-        $price = $this->attributes['price']; // $this->price
-        $discount = $this->attributes['discount'];
-
-        return round($price * $discount / 100, 2);
+        return round($this->attributes['price'] - $this->getDiscount(), 2);
     }
 }
