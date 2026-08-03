@@ -12,7 +12,16 @@
                 </li>
             </ul>
             <?php if (auth()->exists()): ?>
-                <ul class="navbar-nav mb-2 mb-lg-0">
+                <ul class="navbar-nav mb-2 mb-lg-0 gap-4">
+                    <li class="nav-item d-flex align-items-center">
+                        <a class="nav-link cart-link p-0" href="#" aria-label="Open cart" data-cart-open>
+                            <i class="fa-solid fa-cart-shopping"></i>
+                            <span class="badge rounded-pill bg-danger cart-count">
+                                <?= App\Services\Cart\CartService::count() ?>
+                            </span>
+                            <span class="visually-hidden">Cart items</span>
+                        </a>
+                    </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                            aria-expanded="false">

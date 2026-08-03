@@ -4,6 +4,7 @@ use App\Controllers\Admin\CategoriesController;
 use App\Controllers\Admin\IngredientsController;
 use App\Controllers\Admin\ProductsController;
 use App\Controllers\Admin\UsersController;
+use App\Controllers\OrdersController;
 use Core\Enums\Group;
 use Core\Router;
 
@@ -28,6 +29,14 @@ Router::group(Group::WEB, function () {
     Router::post('cart/add')
         ->controller([\App\Controllers\CartController::class, 'add'])
         ->middlewares(['auth']);
+    Router::post('cart/update')
+        ->controller([\App\Controllers\CartController::class, 'update'])
+        ->middlewares(['auth']);
+    Router::post('cart/remove')
+        ->controller([\App\Controllers\CartController::class, 'remove'])
+        ->middlewares(['auth']);
+
+    Router::resource('orders', OrdersController::class, ['auth'], ['create', 'edit', 'destroy', 'update']);
 });
 
 Router::group(Group::WEB, function () {

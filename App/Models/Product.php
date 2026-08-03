@@ -20,6 +20,7 @@ class Product extends Model
             ->where('product_id', '=', $productId)
             ->pluck('id');
 
+
         $availableItems = Recipe::select('recipes.id')
             ->rightJoin(
                 'ingredients',

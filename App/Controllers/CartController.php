@@ -16,7 +16,44 @@ class CartController extends Controller
 
     public function index(Request $request)
     {
-        dd($this->repository->prepareCart($this->cart));
+        return $this->responseApi(
+            200,
+            [
+                'cart' => $this->repository->payload($this->cart)
+            ]
+        );
+    }
+
+    public function update(Request $request)
+    {
+        $productId = $request->has('product_id') ? (int)$request->get('product_id') : null;
+        $quantity = (int)$request->get('quantity', 1);
+
+        if (!$productId) {
+            return $this->responseApi(422, [
+                'message' => 'Product id is required',
+                'cart' => $this->repository->payload($this->cart)
+            ]);
+        }
+
+        if (!Product::isAvailable($productId, $quantity)) {
+            return $this->responseApi(422, [
+                'message' => "Product is unavailable with quantity " . ($this->cart->getQty($productId) + $quantity),
+                'cart' => $this->repository->payload($this->cart)
+            ]);
+        }
+
+        if (!$this->cart->update($productId, $quantity)) {
+            return $this->responseApi(422, [
+                'message' => "Can't update quantity",
+                'cart' => $this->repository->payload($this->cart)
+            ]);
+        }
+
+        return $this->responseApi(200, [
+            'message' => 'Product count updated',
+            'cart' => $this->repository->payload($this->cart)
+        ]);
     }
 
     public function add(Request $request)
@@ -26,25 +63,52 @@ class CartController extends Controller
 
         if (!$productId) {
             return $this->responseApi(422, [
-                'message' => 'Product id is required'
+                'message' => 'Product id is required',
+                'cart' => $this->repository->payload($this->cart)
             ]);
         }
 
-        if (!Product::isAvailable($productId, $this->cart->getQty($productId) + $quantity)) {
+        if (!$this->repository->isAvailableIngredients($this->cart, $productId, $this->cart->getQty($productId) + $quantity)) {
             return $this->responseApi(422, [
-                'message' => "Product is unavailable with quantity " . ($this->cart->getQty($productId) + $quantity)
+                'message' => "Product is unavailable with quantity " . ($this->cart->getQty($productId) + $quantity),
+                'cart' => $this->repository->payload($this->cart)
             ]);
         }
 
         if (!$this->cart->add($productId, $quantity)) {
             return $this->responseApi(422, [
-                'message' => "Can't add product to your cart"
+                'message' => "Can't add product to your cart",
+                'cart' => $this->repository->payload($this->cart)
             ]);
         }
 
         return $this->responseApi(200, [
-            'message' => 'Product added to cart'
+            'message' => 'Product added to cart',
+            'cart' => $this->repository->payload($this->cart)
         ]);
     }
 
+    public function remove(Request $request)
+    {
+        $productId = $request->has('product_id') ? (int)$request->get('product_id') : null;
+
+        if (!$productId) {
+            return $this->responseApi(422, [
+                'message' => 'Product id is required',
+                'cart' => $this->repository->payload($this->cart)
+            ]);
+        }
+
+        if (!$this->cart->remove($productId)) {
+            return $this->responseApi(422, [
+                'message' => "Can't remove product from cart",
+                'cart' => $this->repository->payload($this->cart)
+            ]);
+        }
+
+        return $this->responseApi(200, [
+            'message' => 'Product removed from cart',
+            'cart' => $this->repository->payload($this->cart)
+        ]);
+    }
 }

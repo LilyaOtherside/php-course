@@ -100,7 +100,11 @@ trait Queryable
 
     public function toSql(): string
     {
-        return static::query()?->get();
+        $result = static::query()?->get();
+
+        static::reset();
+
+        return $result;
     }
 
     public function paginate(int $perPage = 10, int $page = 1): array

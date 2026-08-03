@@ -20,6 +20,20 @@ class View
         require $filePath;
     }
 
+    static public function renderToString(string $template, array $data = []): string
+    {
+        ob_start();
+
+        try {
+            static::render($template, $data);
+        } catch (Exception $exception) {
+            ob_end_flush();
+            throw $exception;
+        }
+
+        return ob_get_clean();
+    }
+
     static public function paginate(string $url, array $data = [], int $buffer = 2): void
     {
         if (empty($data) || empty($data['total']) || $data['total'] < 1) {

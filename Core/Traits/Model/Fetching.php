@@ -135,7 +135,7 @@ trait Fetching
     {
         $obj = static::query()?->exists('from') ? $this : static::select();
 
-        return $obj->join($table, 'LEFT', ...$conditions);
+        return $obj->join($table, 'RIGHT', ...$conditions);
     }
 
     private function buildCondition(string $column, string $op, mixed $value): string
