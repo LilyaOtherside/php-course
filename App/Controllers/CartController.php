@@ -36,9 +36,12 @@ class CartController extends Controller
             ]);
         }
 
-        if (!Product::isAvailable($productId, $quantity)) {
+        if (!$this->repository->hasEnoughIngredients($this->cart, $productId, $quantity)) {
+            $message = "Product is unavailable with quantity " . $quantity
+                . ' Ingredient(s) out of stock: ' . $this->repository->getErrors();
+
             return $this->responseApi(422, [
-                'message' => "Product is unavailable with quantity " . ($this->cart->getQty($productId) + $quantity),
+                'message' => $message,
                 'cart' => $this->repository->payload($this->cart)
             ]);
         }
@@ -68,9 +71,13 @@ class CartController extends Controller
             ]);
         }
 
-        if (!$this->repository->isAvailableIngredients($this->cart, $productId, $this->cart->getQty($productId) + $quantity)) {
+        if (!$this->repository->hasEnoughIngredients($this->cart, $productId, $this->cart->getQty($productId) + $quantity)) {
+
+            $message = "Product is unavailable with quantity " . ($this->cart->getQty($productId) + $quantity)
+                . ' Ingredient(s) out of stock: ' . $this->repository->getErrors();
+
             return $this->responseApi(422, [
-                'message' => "Product is unavailable with quantity " . ($this->cart->getQty($productId) + $quantity),
+                'message' => $message,
                 'cart' => $this->repository->payload($this->cart)
             ]);
         }

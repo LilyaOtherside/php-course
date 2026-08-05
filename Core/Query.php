@@ -21,6 +21,7 @@ use Exception;
 class Query
 {
     protected ?array $select = [];
+    protected bool $isExternalSelect = false;
     protected ?array $from = null;
     protected array $join = [];
     protected array $where = [];
@@ -64,14 +65,7 @@ class Query
         }
 
         $query = [];
-        if (!empty($this->select)) {
-            $select = !array_all($this->select, fn($column) => str_contains($column, '*') || str_contains($column, 'id'))
-                ? array_merge(['id'], $this->select)
-                : $this->select;
-            $query[] = 'SELECT ' . implode(', ', $select);
-        } else {
-            $query[] = 'SELECT *';
-        }
+        $query[] = 'SELECT ' . (!empty($this->select) && $this->isExternalSelect ? implode(', ', $this->select) : '*');
         $query[] = 'FROM ' . implode(', ', array_unique($this->from));
         $query[] = implode(' ', $this->join);
         $query[] = implode(' ', $this->where);
@@ -98,5 +92,10 @@ class Query
         }
 
         return !empty($this->$key);
+    }
+
+    public function setExternalSelect(bool $value): void
+    {
+        $this->isExternalSelect = $value;
     }
 }

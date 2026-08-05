@@ -10,6 +10,8 @@ use Core\View;
 
 class CartRepository
 {
+    protected ?string $error = null;
+
     public function payload(CartContract $service): array
     {
         [$cart, $subTotal, $discount, $total] = $this->prepareCart($service);
@@ -59,37 +61,48 @@ class CartRepository
         return [$cart, $subTotal, $discount, $total];
     }
 
-    public function isAvailableIngredients(CartContract $service, int $productId, int $quantity): bool
+    public function hasEnoughIngredients(CartContract $service, int $productId, int $quantity): bool
     {
         $cartItems = $service->all();
-
         $cartItems[$productId] = $quantity;
 
-        $recipes = Recipe::where('product_id', 'IN', array_keys($cartItems))->get();
-        $ingredients = Ingredient::where(
-            'id',
-            'IN',
-            array_map(fn(Recipe $recipe) => $recipe->ingredient_id, $recipes),
-        )->get();
+        return $this->isValidCart($cartItems);
+    }
 
-        foreach ($cartItems as $productId => $quantity) {
-            $productRecipes = array_find($recipes, fn(Recipe $recipe) => $recipe->product_id === $productId);
-            $ingredientsAmount = [];
-            foreach ($productRecipes as $recipe) {
-                $ingredientsAmount[$recipe->ingredient_id] = $recipe->amount;
-            }
+    public function isValidCart(array $cartItems): bool
+    {
+        $productIds = array_keys($cartItems);
+        $cases = implode(' ', array_map(
+            fn($id, $quantity) => "WHEN $id THEN $quantity",
+            $productIds,
+            $cartItems
+        ));
 
-            for($i = 0; $i < count($ingredients); $i++) {
-                if (in_array($ingredients[$i]->id, array_keys($ingredientsAmount))) {
-                    $ingredients[$i]->amount -= $ingredientsAmount[$ingredients[$i]->id];
+        $result = Recipe::select('ingredients.name')
+            ->join(
+                Ingredient::getTableName(),
+                'INNER',
+                'recipes.ingredient_id',
+                '=',
+                'ingredients.id'
+            )
+            ->where('recipes.product_id', 'IN', $productIds)
+            ->groupBy('ingredients.id', 'ingredients.amount')
+            ->having("SUM(recipes.amount * CASE recipes.product_id $cases ELSE 0 END) > ingredients.amount")
+            ->get(true);
 
-                    if ($ingredients[$i]->amount < 0) {
-                        return false;
-                    }
-                }
-            }
+        if (!empty($result)) {
+            $ingredients = array_column($result, 'name');
+            $this->error = implode(', ', $ingredients);
         }
 
-        return true;
+        return empty($result);
+    }
+
+    public function getErrors(): string
+    {
+        $text = $this->error ?? '';
+        $this->error = null;
+        return $text;
     }
 }

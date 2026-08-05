@@ -11,9 +11,9 @@ use Core\Request;
 class OrdersController extends Controller
 {
     public function __construct(
-        protected OrdersRepository $repository,
         protected CartContract $cart,
         protected CartRepository $cartRepository,
+        protected OrdersRepository $repository
     )
     {
     }

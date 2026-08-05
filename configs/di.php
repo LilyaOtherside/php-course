@@ -1,14 +1,9 @@
 <?php
 
-use App\Controllers\CartController;
-use function DI\autowire;
+use App\Services\Cart\CartService;
+use App\Services\Cart\Contracts\CartContract;
 use function DI\get;
 
 return [
-    CartController::class => autowire(CartController::class)
-        ->constructorParameter('cart', get(\App\Services\Cart\CartService::class))
-        ->lazy(),
-    \App\Controllers\OrdersController::class => autowire(CartController::class)
-        ->constructorParameter('cart', get(\App\Services\Cart\CartService::class))
-        ->lazy(),
+    CartContract::class => get(CartService::class)
 ];
