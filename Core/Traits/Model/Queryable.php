@@ -3,6 +3,7 @@
 namespace Core\Traits\Model;
 
 use BadMethodCallException;
+use Core\Model;
 use Core\Query;
 use Exception;
 use PDO;
@@ -60,19 +61,28 @@ trait Queryable
 
         static::query()?->set('from', static::getTableName());
 
+        $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2);
+        $callerClass = $trace[1]['class'] ?? null;
+
+        if ($callerClass && $callerClass !== Model::class) {
+            static::query()?->setExternalSelect(true);
+        }
+
         $obj = new static;
 
         return $obj;
     }
 
-    public function get(): array
+    public function get(bool $arrayFormat = false): array
     {
         $sql = static::query()?->get();
         $bindings = static::query()?->getBindings();
 
         $query = db()->prepare($sql);
         $query->execute($bindings);
-        $result = $query->fetchAll(PDO::FETCH_CLASS, static::class);
+        $result = $arrayFormat
+            ? $query->fetchAll(PDO::FETCH_ASSOC)
+            : $query->fetchAll(PDO::FETCH_CLASS, static::class);
 
         logger(
             'Model ['. static::class . ']: ' . $this->toSql(),
@@ -80,6 +90,10 @@ trait Queryable
         );
 
         static::reset();
+
+        if ($arrayFormat) {
+            return $result;
+        }
 
         return !empty($this->relations) ? $this->getWithRelations($result) : $result;
     }

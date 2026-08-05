@@ -118,16 +118,21 @@
         }
 
         await withBusy(e.target, async () => {
-            const {message, cart} = await http('/cart/update', {
-                method: 'POST',
-                body: {
-                    product_id: Number(form.dataset.productId),
-                    quantity: Number(e.target.value)
-                }
-            })
+            try {
+                const {message, cart} = await http('/cart/update', {
+                    method: 'POST',
+                    body: {
+                        product_id: Number(form.dataset.productId),
+                        quantity: Number(e.target.value)
+                    }
+                })
 
-            cartRefresh(cart)
-            notify(message)
+                cartRefresh(cart)
+                notify(message)
+            } catch (error) {
+                notify(error.message, 'danger')
+                cartRefresh(error?.cart)
+            }
         })
     })
 
