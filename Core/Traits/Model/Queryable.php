@@ -39,7 +39,7 @@ trait Queryable
         throw new BadMethodCallException("Call to undefined method " . __CLASS__ . "::$name()");
     }
 
-    static protected function reset(): void
+    static public function reset(): void
     {
         static::$query = new Query();
     }
@@ -119,6 +119,11 @@ trait Queryable
         static::reset();
 
         return $result;
+    }
+
+    public function getQueryObject(): Query
+    {
+        return static::query();
     }
 
     public function paginate(int $perPage = 10, int $page = 1): array

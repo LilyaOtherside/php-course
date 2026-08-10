@@ -17,6 +17,11 @@ abstract class Auth
         return static::$instance;
     }
 
+    static public function reset(): void
+    {
+        static::$instance = null;
+    }
+
     abstract public function set(User $user): void;
 
     abstract public function data(): ?array;

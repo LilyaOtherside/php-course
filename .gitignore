@@ -9,3 +9,4 @@ public/assets/libs
 ./public/assets/libs/**/
 public/libs
 logs
+.phpunit.cache/

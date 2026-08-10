@@ -5,7 +5,8 @@
       "App\\": "App/",
       "Database\\": "database/",
       "Seeders\\": "database/seeders/",
-      "Core\\": "Core/"
+      "Core\\": "Core/",
+      "Tests\\": "tests/"
     },
     "files": [
       "./Core/helpers.php"
@@ -16,9 +17,14 @@
     "ext-pdo": "*",
     "vlucas/phpdotenv": "^5.6",
     "php-di/php-di": "^7.1",
-    "symfony/console": "^8.1"
+    "symfony/console": "^8.1",
+    "fakerphp/faker": "^1.24"
   },
   "scripts": {
     "cli": "@php cli.php"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^13.3",
+    "smknstd/fakerphp-picsum-images": "^1.0"
   }
 }

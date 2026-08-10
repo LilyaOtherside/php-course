@@ -5,7 +5,9 @@ const STORAGE_DIR = BASE_DIR . '/public/storage';
 
 use Dotenv\Dotenv;
 
-Dotenv::createUnsafeImmutable(BASE_DIR)->load();
+$dotenvFile = !empty($_ENV['APP_ENV']) && $_ENV['APP_ENV'] === 'testing' ? '.env.testing' : '.env';
+
+Dotenv::createUnsafeImmutable(BASE_DIR, $dotenvFile)->load();
 
 container();
 

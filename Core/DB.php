@@ -26,4 +26,14 @@ class DB
 
         return static::$pdo;
     }
+
+    static public function reset(): void
+    {
+        static::$pdo = null;
+    }
+
+    static public function set(PDO $pdo): void
+    {
+        static::$pdo = $pdo;
+    }
 }

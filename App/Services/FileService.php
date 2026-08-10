@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Exceptions\FileServiceException;
+
 class FileService
 {
     /**
@@ -25,9 +27,12 @@ class FileService
         ];
         $funcName = $isSeed ? 'copy' : 'move_uploaded_file';
 
+        error_clear_last(); // otherwise error_get_last() may report an unrelated earlier error
+
         if (!@call_user_func($funcName, ...$args)) {
             $error = error_get_last();
-            throw new \Exception("[$funcName][ERROR]: File upload error ($error[type] -> $error[message])");
+            $reason = $error ? "$error[type] -> $error[message]" : 'unknown reason';
+            throw new FileServiceException("[$funcName][ERROR]: File upload error ($reason)");
         }
 
         return $path . '/' . $file['name']; // products/1/image.png
