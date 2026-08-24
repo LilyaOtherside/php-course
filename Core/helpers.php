@@ -1,6 +1,63 @@
 <?php
 
+use Core\DB;
+use Core\Logger;
+
 function isApi(): bool
 {
     return isset($_SERVER['HTTP_ACCEPT']) && str_contains($_SERVER['HTTP_ACCEPT'], 'application/json');
+}
+
+function container(): DI\Container
+{
+    return \Core\Container::getContainer();
+}
+
+function db(): PDO
+{
+    return DB::connect();
+}
+
+function slug(string $text): string
+{
+    return strtolower(trim(preg_replace('/[\s_]+/', '-', $text)));
+}
+
+function redirect(string $url): void
+{
+    header('Location: ' . $url);
+    exit;
+}
+
+function route(string $path = ''): string
+{
+    return $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'] . '/' . $path;
+}
+
+function showError(string $key): string
+{
+    if (!empty($_SESSION['errors'][$key])) {
+        $text = $_SESSION['errors'][$key];
+        unset($_SESSION['errors'][$key]);
+
+        return sprintf('<div class="form-text text-danger">%s</div>', $text);
+    }
+    return '';
+}
+
+function field(string $key): mixed
+{
+    $isExists = !empty($_SESSION['fields'][$key]);
+    $value = $isExists ? $_SESSION['fields'][$key] : null;
+
+    if ($isExists) {
+        unset($_SESSION['fields'][$key]);
+    }
+
+    return $value;
+}
+
+function logger(string $message, array $data = [], bool $sql = false): void
+{
+    Logger::log($message, $data, $sql);
 }
