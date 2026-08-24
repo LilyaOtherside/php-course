@@ -53,6 +53,12 @@ trait RouteBuilder
         return $this;
     }
 
+    public function middlewares(array $middlewares): static
+    {
+        $this->routes[$this->group->value][$this->currentHttpMethod][$this->currentRoute]['middlewares'] = $middlewares;
+        return $this;
+    }
+
     static public function group(Group $group, callable $function): void
     {
         $router = static::getInstance();

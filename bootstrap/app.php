@@ -6,4 +6,4 @@ use Dotenv\Dotenv;
 
 Dotenv::createUnsafeImmutable(BASE_DIR)->load();
 
-// container()
+container();
