@@ -13,3 +13,6 @@ ssh container_name:
 # Up docker
 up *args:
     docker compose up {{args}}
+
+cli *args:
+    docker compose exec backend php cli.php {{args}}

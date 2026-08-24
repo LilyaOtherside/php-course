@@ -2,6 +2,8 @@
 
 namespace Core;
 
+use Core\Auth\Auth;
+use Core\Auth\WebAuth;
 use Core\Enums\Group;
 
 class Request
@@ -49,5 +51,10 @@ class Request
     public function files(): array
     {
         return $_FILES;
+    }
+
+    public function auth(): Auth
+    {
+        return WebAuth::getInstance();
     }
 }
