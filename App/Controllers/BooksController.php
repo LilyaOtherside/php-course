@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use Core\Controller;
 use Core\Request;
+use Core\View;
 
 class BooksController extends Controller
 {
@@ -14,10 +15,10 @@ class BooksController extends Controller
 
     public function show(Request $request)
     {
-        dump($request->requestHas('id'));
-        dump($request->request('id'));
+        $id = $request->request('id');
+        $page = $request->request('page');
 
-        dd(__METHOD__);
+        return $this->response('books/show', compact('id', 'page'));
     }
 
     public function create(Request $request)

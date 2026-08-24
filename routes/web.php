@@ -6,7 +6,8 @@ use Core\Router;
 
 Router::group(Group::WEB, function () {
     Router::get('books/{id:\d+}/pages/{page:\d+}')
-        ->controller([BooksController::class, 'show']);
+        ->controller([BooksController::class, 'show'])
+        ->middlewares(['guest']);
     Router::get('books')
         ->controller([BooksController::class, 'index']);
     Router::get('books/{id:\d+}/edit')
