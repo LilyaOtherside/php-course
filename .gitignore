@@ -4,3 +4,8 @@
 
 /vendor/
 .env
+.claude/
+public/assets/libs
+./public/assets/libs/**/
+public/libs
+logs

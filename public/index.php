@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Product;
 use Core\Router;
 
 defined('BASE_DIR') || define('BASE_DIR', dirname(__DIR__)); // __DIR__ -> public dirname() -> nt-php-04-26
