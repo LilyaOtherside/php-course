@@ -1,35 +1,11 @@
-volumes:
-  nt-php-04-26:
-    driver: local
-
-networks:
-  my_php_app:
-    driver: bridge
-
+version: "3.8"
 services:
   backend:
-    build: './docker'
-    container_name: 'backend-php'
-    restart: "always"
+    build: .
+    container_name: "docker_apache-hw"
     ports:
-      - "80:80" # local machine port : docker (apache) machine port
+      - "8080:80"
     volumes:
-      - .:/var/www/html # . (current local directory) : ubuntu path for apache
-      - ./docker/xdebug.ini:/usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
+      - ./app:/var/www/html
     extra_hosts:
       - host.docker.internal:host-gateway
-    networks:
-      - my_php_app
-  my_database:
-    image: 'mysql:8.0'
-    container_name: 'backend-mysql'
-    restart: 'always'
-    ports:
-      - '3306:3306'
-    volumes:
-      - 'nt-php-04-26:/var/lib/mysql'
-    environment:
-      MYSQL_ROOT_PASSWORD: secret
-      MYSQL_DATABASE: nt_04_db
-    networks:
-      - my_php_app
